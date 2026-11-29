@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import authMiddleware from "./middlewares/auth.js";
 import roomRouter from "./routes/room.js";
 import authRouter from "./routes/auth.js";
+import executeRouter from "./routes/execute.js";
 import User from "./models/User.js";
 
 const app = express();
@@ -48,5 +49,6 @@ app.post("/auth/logout", (req, res) => {
 
 app.use("/rooms", roomRouter);
 app.use("/auth", authRouter);
+app.use("/execute", executeRouter);
 
 export default app;
