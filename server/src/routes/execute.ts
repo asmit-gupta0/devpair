@@ -1,8 +1,28 @@
 import express from "express";
 import Room from "../models/Room.js";
-import { createSubmission } from "../services/judge0.js";
+import { createSubmission, getSubmission } from "../services/judge0.js";
 
 import { type SupportedLanguage, judge0LanguageIds } from "../config/judge0.js";
+
+const router = express.Router();
+
+router.get("/:executionId", async (req, res) => {
+  try {
+    const executionId = req.params.executionId;
+
+    const submissionResult = await getSubmission({
+      token: executionId,
+    });
+
+    return res.status(200).json(submissionResult);
+  } catch (error) {
+    console.error("Failed to retrieve execution result:", error);
+
+    return res.status(500).json({
+      error: "Failed to retrieve execution result",
+    });
+  }
+});
 
 type ExecuteBody = {
   roomId: string;
@@ -10,8 +30,6 @@ type ExecuteBody = {
   language: SupportedLanguage;
   stdin?: string;
 };
-
-const router = express.Router();
 
 router.post("/", async (req, res) => {
   const {
