@@ -58,6 +58,47 @@ export default function RoomPage() {
     socket.connected ? "Connected! 🟢" : "Not Connected! 🔴",
   );
 
+  const [stdin, setStdin] = useState("");
+  const [output, setOutput] = useState("");
+  const [executionStatus, setExecutionStatus] = useState("Idle");
+  async function executeCode() {
+    setExecutionStatus("Running");
+    setOutput("Execution integration coming next...");
+    return;
+
+    const response = await fetch("http://localhost:5000/execute", {
+      method: "POST",
+      body: JSON.stringify({
+        roomId,
+        code,
+        language: lang,
+        stdin,
+      }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    const result = await response.json();
+
+    // polling---------------------------------------------
+
+    const submission = await fetch(
+      `http://localhost:5000/execute/${result.executionId}`,
+      {
+        method: "GET",
+      },
+    );
+    if (!submission.ok) {
+      throw new Error(`HTTP error! Status: ${submission.status}`);
+    }
+    const submissionResult = await submission.json();
+    setOutput(submissionResult.stdout);
+    setExecutionStatus("Completed");
+  }
+
   useEffect(() => {
     if (socket.connected) {
       console.log("socket connected already!");
@@ -107,6 +148,17 @@ export default function RoomPage() {
         onCodeChange={handleCodeChange}
         language={lang ?? "java"}
       />
+      <textarea
+        placeholder="input"
+        value={stdin}
+        onChange={(e) => setStdin(e.target.value)}
+      ></textarea>
+      <button onClick={executeCode}>Run</button>
+      <p>Status: {executionStatus}</p>
+      <div>
+        <h6>Output</h6>
+        <pre>{output || "Output will appear here..."}</pre>
+      </div>
     </>
   );
 }

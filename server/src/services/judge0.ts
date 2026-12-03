@@ -51,6 +51,34 @@ type Judge0SubmissionResult = {
 type getSubmissionInput = {
   token: string;
 };
+
+const pollingInterval = 2000;
+const maxPollingDuration = 120000;
+
+async function pollApi(
+  apiEndpoint,
+  successResponse,
+  pollingInterval,
+  maxPollingDuration,
+) {
+  const startTime = Date.now();
+  const makeRequest = async () => {
+    try {
+      const submissionResult = await getSubmission();
+      if (submissionResult.status.id <= 2) {
+        const elapsedTime = Date.now() - startTime;
+        if (elapsedTime < maxPollingDuration) {
+          setTimeout(makeRequest, pollingInterval); // Schedule next request
+        } else {
+          console.log("Maximum polling duration reached. Stopping polling.");
+        }
+      } else {
+        return data;
+      }
+    } catch (error) {}
+  };
+}
+
 export async function getSubmission({
   token,
 }: getSubmissionInput): Promise<Judge0SubmissionResult> {
@@ -61,6 +89,7 @@ export async function getSubmission({
   if (!response.ok) {
     throw new Error(`HTTP error! Status: ${response.status}`);
   }
+
   const data = await response.json();
   return data;
 }
